@@ -1,0 +1,19 @@
+# Core Backend
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+sqlalchemy==2.0.35
+
+# Data & Analysis
+yfinance>=1.2.0
+pandas==2.2.3
+numpy==1.26.4
+
+# ML / Prediction
+scikit-learn==1.5.2
+
+# Caching
+cachetools==5.5.0
+
+# Utilities
+python-dateutil==2.9.0
+aiofiles==24.1.0

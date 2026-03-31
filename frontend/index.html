@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stock Data Intelligence Dashboard — Real-time Indian stock market analytics, insights, comparison, and AI-powered price predictions.">
+    <title>StockPulse — Intelligence Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <!-- Chart.js Date Adapter -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- ═══════════════════ LOADING SCREEN ═══════════════════ -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <div class="pulse-ring"></div>
+                <svg class="loading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 17l6-6 4 4 8-8"/>
+                    <path d="M17 7h4v4"/>
+                </svg>
+            </div>
+            <h1 class="loading-title">StockPulse</h1>
+            <p class="loading-subtitle">Loading market intelligence...</p>
+            <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ MAIN APP ═══════════════════ -->
+    <div id="app" class="app hidden">
+
+        <!-- ─── Header ─────────────────────────────────── -->
+        <header class="header" id="main-header">
+            <div class="header-left">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 17l6-6 4 4 8-8"/>
+                        <path d="M17 7h4v4"/>
+                    </svg>
+                    <span class="logo-text">Stock<span class="logo-accent">Pulse</span></span>
+                </div>
+                <span class="header-divider"></span>
+                <span class="header-label">Intelligence Dashboard</span>
+            </div>
+            <div class="header-right">
+                <div class="market-status" id="market-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Market Data Loaded</span>
+                </div>
+                <button class="btn btn-ghost" id="btn-refresh" title="Refresh Data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ─── Main Layout ────────────────────────────── -->
+        <div class="main-layout">
+
+            <!-- ─── Sidebar ────────────────────────────── -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h2 class="sidebar-title">Companies</h2>
+                    <span class="badge" id="company-count">0</span>
+                </div>
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="company-search" class="search-input" placeholder="Search stocks...">
+                </div>
+                <div class="sector-filters" id="sector-filters">
+                    <button class="sector-btn active" data-sector="all">All</button>
+                </div>
+                <ul class="company-list" id="company-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </aside>
+
+            <!-- ─── Content Area ───────────────────────── -->
+            <main class="content" id="content">
+
+                <!-- ─── Insights Bar ───────────────────── -->
+                <section class="insights-bar" id="insights-bar">
+                    <div class="insight-card gainers" id="insight-gainers">
+                        <div class="insight-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M18 15l-6-6-6 6"/></svg>
+                            <span>Top Gainers</span>
+                        </div>
+                        <div class="insight-items" id="gainers-list"></div>
+                    </div>
+                    <div class="insight-card losers" id="insight-losers">
+                        <div class="insight-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M6 9l6 6 6-6"/></svg>
+                            <span>Top Losers</span>
+                        </div>
+                        <div class="insight-items" id="losers-list"></div>
+                    </div>
+                    <div class="insight-card volatile" id="insight-volatile">
+                        <div class="insight-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            <span>Most Volatile</span>
+                        </div>
+                        <div class="insight-items" id="volatile-list"></div>
+                    </div>
+                </section>
+
+                <!-- ─── Stock Detail View ──────────────── -->
+                <section class="stock-detail hidden" id="stock-detail">
+
+                    <!-- Summary Cards -->
+                    <div class="detail-header" id="detail-header">
+                        <div class="stock-identity">
+                            <h1 class="stock-name" id="stock-name"></h1>
+                            <span class="stock-symbol" id="stock-symbol-label"></span>
+                        </div>
+                        <div class="stock-price-display">
+                            <span class="current-price" id="current-price"></span>
+                            <span class="price-change" id="price-change"></span>
+                        </div>
+                    </div>
+
+                    <div class="summary-cards" id="summary-cards">
+                        <div class="summary-card">
+                            <span class="summary-label">52W High</span>
+                            <span class="summary-value highlight-green" id="val-52-high">—</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">52W Low</span>
+                            <span class="summary-value highlight-red" id="val-52-low">—</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Avg Close</span>
+                            <span class="summary-value" id="val-avg-close">—</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Volatility</span>
+                            <span class="summary-value highlight-amber" id="val-volatility">—</span>
+                        </div>
+                        <div class="summary-card sentiment-card">
+                            <span class="summary-label">Sentiment Index</span>
+                            <div class="sentiment-gauge" id="sentiment-gauge">
+                                <div class="sentiment-fill" id="sentiment-fill"></div>
+                                <span class="sentiment-value" id="val-sentiment">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Time Filters + View Toggle -->
+                    <div class="chart-controls">
+                        <div class="time-filters">
+                            <button class="time-btn" data-days="30">30D</button>
+                            <button class="time-btn active" data-days="90">90D</button>
+                            <button class="time-btn" data-days="365">1Y</button>
+                        </div>
+                        <div class="view-toggles">
+                            <button class="view-btn active" data-view="price" id="btn-view-price">Price</button>
+                            <button class="view-btn" data-view="volume" id="btn-view-volume">Volume</button>
+                            <button class="view-btn" data-view="returns" id="btn-view-returns">Returns</button>
+                        </div>
+                        <button class="btn btn-primary" id="btn-predict">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+                            AI Predict
+                        </button>
+                    </div>
+
+                    <!-- Main Chart -->
+                    <div class="chart-container" id="chart-container">
+                        <canvas id="main-chart"></canvas>
+                    </div>
+
+                    <!-- Prediction Info -->
+                    <div class="prediction-info hidden" id="prediction-info">
+                        <div class="prediction-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+                            <span>AI Prediction</span>
+                        </div>
+                        <div class="prediction-details">
+                            <span>Model: <strong id="pred-model">—</strong></span>
+                            <span>R² Score: <strong id="pred-r2">—</strong></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── Compare Mode ───────────────────── -->
+                <section class="compare-section hidden" id="compare-section">
+                    <div class="compare-header">
+                        <h2>Compare Stocks</h2>
+                        <button class="btn btn-ghost" id="btn-close-compare">✕ Close</button>
+                    </div>
+                    <div class="compare-controls">
+                        <select class="select-stock" id="compare-stock-1"></select>
+                        <span class="compare-vs">VS</span>
+                        <select class="select-stock" id="compare-stock-2"></select>
+                        <button class="btn btn-primary" id="btn-run-compare">Compare</button>
+                    </div>
+                    <div class="compare-results hidden" id="compare-results">
+                        <div class="compare-stats" id="compare-stats"></div>
+                        <div class="chart-container">
+                            <canvas id="compare-chart"></canvas>
+                        </div>
+                        <div class="correlation-badge" id="correlation-badge">
+                            Correlation: <strong id="correlation-value">—</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── Welcome State ──────────────────── -->
+                <section class="welcome-state" id="welcome-state">
+                    <div class="welcome-content">
+                        <svg class="welcome-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <path d="M3 17l6-6 4 4 8-8"/>
+                            <path d="M17 7h4v4"/>
+                        </svg>
+                        <h2>Welcome to StockPulse</h2>
+                        <p>Select a company from the sidebar to view detailed analytics, or explore the market insights above.</p>
+                        <div class="welcome-actions">
+                            <button class="btn btn-primary btn-lg" id="btn-compare-mode">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                    <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
+                                </svg>
+                                Compare Stocks
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
